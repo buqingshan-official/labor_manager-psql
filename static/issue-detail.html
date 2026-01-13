@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>民主决策 - 议题详情</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <div style="margin-bottom:16px">
+      <button id="backBtn" class="btn">← 返回列表</button>
+    </div>
+
+    <!-- 用户信息 -->
+    <div id="userInfo" style="text-align:center;margin-bottom:24px"></div>
+
+    <!-- 议题信息 -->
+    <div class="card" id="issueCard" style="margin-bottom:16px">
+      <!-- 议题内容将在这里动态生成 -->
+    </div>
+
+    <!-- 配置投票模态框 -->
+    <div id="configVotingItemForm" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:1000;">
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:20px;border-radius:8px;width:90%;max-width:600px;max-height:90vh;overflow-y:auto;">
+        <h4>配置投票事项</h4>
+        <form id="configVotingItemFormData">
+            <div style="margin-bottom:12px">
+                <label style="display:block;margin-bottom:4px">票数可见时间</label>
+                <select name="counts_visible_time" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px">
+                    <option value="always">任何时候</option>
+                    <option value="after_vote">投票后</option>
+                    <option value="after_deadline">截止后</option>
+                    <option value="never">不可见</option>
+                </select>
+            </div>
+            <div style="margin-bottom:12px">
+                <label style="display:block;margin-bottom:4px">明细可见时间</label>
+                <select name="detail_visible_time" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px">
+                    <option value="always">任何时候</option>
+                    <option value="after_vote">投票后</option>
+                    <option value="after_deadline">截止后</option>
+                    <option value="never">不可见</option>
+                </select>
+            </div>
+            <div style="margin-bottom:12px">
+                <label style="display:block;margin-bottom:4px">截止时间</label>
+                <input type="datetime-local" name="deadline_at" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px">
+            </div>
+            <div style="margin-bottom:12px">
+                <label style="display:block;margin-bottom:4px">重投次数限制</label>
+                <input type="number" name="modify_limit" min="0" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px" placeholder="0表示无限制">
+            </div>
+            <div style="margin-bottom:12px">
+                <label style="display:block;margin-bottom:4px">
+                    <input type="checkbox" name="allow_abstain"> 允许弃权
+                </label>
+            </div>
+            <div style="margin-bottom:12px">
+                <label style="display:block;margin-bottom:4px">
+                    <input type="checkbox" name="require_reason"> 需要说明原因
+                </label>
+            </div>
+            <div style="margin-bottom:12px">
+                <label style="display:block;margin-bottom:4px">通过条件 (JSON)</label>
+                <textarea name="pass_condition" rows="3" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px" placeholder='例如: {"type": "majority"}'></textarea>
+            </div>
+            <div style="margin-bottom:12px">
+                <label style="display:block;margin-bottom:4px">目标票数</label>
+                <input type="number" name="target_count" min="1" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px">
+            </div>
+            <div style="margin-bottom:12px">
+                <label style="display:block;margin-bottom:4px">最少选择数</label>
+                <input type="number" name="min_choices" min="1" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px">
+            </div>
+            <div style="margin-bottom:12px">
+                <label style="display:block;margin-bottom:4px">最多选择数</label>
+                <input type="number" name="max_choices" min="1" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px">
+            </div>
+            <div style="margin-bottom:12px">
+                <label style="display:block;margin-bottom:4px;font-weight:bold">票权范围定义</label>
+
+                <div style="margin-bottom:8px;padding:12px;background:#f8f9fa;border-radius:4px">
+                    <strong>线下且正式成员以上</strong>
+                    <div style="margin-top:8px">
+                        <label style="display:block;margin-bottom:4px">
+                            <input type="checkbox" name="include_core_members" id="include_core_members_checkbox" style="margin-right:8px">
+                            以及其余的核心成员
+                        </label>
+                    </div>
+                </div>
+
+                <div style="margin-bottom:8px">
+                    <label style="display:block;margin-bottom:4px">生成的条件：</label>
+                    <input type="text" name="roles_define" id="roles_define_display" readonly style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;background:#f8f9fa" value="成为正式成员&&线下已7天">
+                </div>
+            </div>
+            <div style="display:flex;gap:8px">
+                <button type="submit" class="btn primary">保存配置</button>
+                <button type="button" id="cancelConfigVotingItemBtn" class="btn">取消</button>
+            </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 议题进程显示区域 -->
+    <div class="card" id="issueProgressCard" style="margin-bottom:16px">
+      <!-- 进程信息将在这里动态生成 -->
+    </div>
+
+    <!-- 管理进程对话框 -->
+    <div id="progressManagerModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:1000;">
+      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:20px;border-radius:8px;width:90%;max-width:500px;">
+        <h3>管理议题进程</h3>
+        <div style="margin-bottom:16px">
+          <label style="display:block;margin-bottom:8px;font-weight:bold">添加已读人员</label>
+          <select id="readUserSelect" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;margin-bottom:8px">
+            <option value="">选择人员...</option>
+          </select>
+          <button id="addReadUserBtn" class="btn primary" style="width:100%">添加已读</button>
+        </div>
+        <div style="margin-bottom:16px">
+          <label style="display:block;margin-bottom:8px;font-weight:bold">添加意见确定人员</label>
+          <select id="opinionUserSelect" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;margin-bottom:8px">
+            <option value="">选择人员...</option>
+          </select>
+          <button id="addOpinionUserBtn" class="btn primary" style="width:100%">添加意见确定</button>
+        </div>
+
+        <div style="text-align:right">
+          <button id="closeProgressManagerBtn" class="btn">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 操作栏 -->
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="favoriteBtn" class="btn">⭐ 关注</button>
+        <div id="voteSection" style="display:flex;gap:8px">
+          <button id="voteSupportBtn" class="btn success">支持</button>
+          <button id="voteOpposeBtn" class="btn danger">反对</button>
+        </div>
+        <button id="editBtn" class="btn" style="display:none" title="编辑议题">✏️ 编辑</button>
+        <button id="deleteBtn" class="btn danger" style="display:none" title="删除议题">🗑️ 删除</button>
+        <button id="voiceBtn" class="btn" title="语音播报">🔊</button>
+      </div>
+    </div>
+
+    <!-- 议题标记区域 -->
+    <div id="issueMarksContainer">
+        <div class="mark-section">
+            <h4>议题标记</h4>
+            <div class="mark-buttons">
+                <div class="mark-group">
+                    <label class="mark-label">是否值得讨论：</label>
+                    <div class="btn-group">
+                        <button class="btn btn-outline" data-mark="talk_worthy" data-value="1">
+                            <i class="icon-talk"></i>
+                            值得讨论
+                        </button>
+                        <button class="btn btn-outline" data-mark="talk_worthy" data-value="0">
+                            <i class="icon-no-talk"></i>
+                            不值得讨论
+                        </button>
+                    </div>
+                </div>
+                <div class="mark-group">
+                    <label class="mark-label">是否可以投票：(可以根据自己的意见是否已经充分表达和交流来选择)</label>
+                    <div class="btn-group">
+                        <button class="btn btn-outline" data-mark="vote_worthy" data-value="1">
+                            <i class="icon-vote"></i>
+                            可以投票
+                        </button>
+                        <button class="btn btn-outline" data-mark="vote_worthy" data-value="0">
+                            <i class="icon-no-vote"></i>
+                            不可以投票
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="mark-stats" id="markStats"></div>
+        </div>
+    </div>
+
+    <!-- 意见提交表单 -->
+    <div class="card" id="opinionForm" style="margin-bottom:16px;display:none">
+      <h3>提交意见</h3>
+      <form id="opinionFormData">
+        <div style="margin-bottom:12px">
+          <label style="display:block;margin-bottom:4px">意见类别</label>
+          <select name="category" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px">
+            <option value="其他">其他</option>
+            <option value="补充事实材料">补充事实材料</option>
+            <option value="补充观点分析">补充观点分析</option>
+            <option value="补充方案">补充方案</option>
+          </select>
+        </div>
+        <div style="margin-bottom:12px">
+          <label style="display:block;margin-bottom:4px">意见内容</label>
+          <textarea name="content" rows="4" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px" placeholder="请输入您的意见..."></textarea>
+        </div>
+        <div style="margin-bottom:12px">
+          <label style="display:block;margin-bottom:4px">回复意见 (可选)</label>
+          <select name="parent_id" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px">
+            <option value="">作为新意见</option>
+            <!-- 意见选项将在这里动态生成 -->
+          </select>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="submit" class="btn primary">提交意见</button>
+          <button type="button" id="cancelOpinionBtn" class="btn">取消</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 意见列表 -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h3 style="margin:0">意见列表 (<span id="opinionCount">0</span>)</h3>
+        <button id="submitOpinionBtn" class="btn primary">提交意见</button>
+      </div>
+      <div id="opinionsList">
+        <!-- 意见将在这里动态生成 -->
+      </div>
+      <div id="loadingOpinions" style="text-align:center;padding:24px;display:none">
+        <div>加载中...</div>
+      </div>
+      <div id="noOpinions" style="text-align:center;padding:24px;display:none">
+        <div style="color:#666">暂无意见</div>
+      </div>
+    </div>
+
+    <!-- 添加表决项模态框 -->
+    <div id="addVotingItemModal" style="position: fixed; inset: 0px; background: rgba(0, 0, 0, 0.4); display: none; align-items: center; justify-content: center; z-index: 1000000;">
+      <div style="background: white; padding: 16px; border-radius: 8px; min-width: 300px; max-width: 500px; box-shadow: rgba(0, 0, 0, 0.2) 0px 8px 24px;">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div style="font-size:16px;font-weight:bold">添加表决项</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div>
+            <label style="display:block;margin-bottom:4px;font-size:14px">表决项标题</label>
+            <input id="votingItemTitle" type="text" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;font-size:14px" placeholder="请输入表决项标题" />
+            </div>
+            <div>
+            <label style="display:block;margin-bottom:4px;font-size:14px">表决项内容</label>
+            <textarea id="votingItemContent" rows="3" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;font-size:14px" placeholder="请输入表决项内容（可选）"></textarea>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button id="cancelAddVotingItem" class="btn">取消</button>
+            <button id="confirmAddVotingItem" class="btn primary">确定</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 编辑表决项模态框 -->
+    <div id="editVotingItemModal" style="position: fixed; inset: 0px; background: rgba(0, 0, 0, 0.4); display: none; align-items: center; justify-content: center; z-index: 1000000;">
+      <div style="background: white; padding: 16px; border-radius: 8px; min-width: 300px; max-width: 500px; box-shadow: rgba(0, 0, 0, 0.2) 0px 8px 24px;">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div style="font-size:16px;font-weight:bold">编辑表决项</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div>
+            <label style="display:block;margin-bottom:4px;font-size:14px">表决项标题</label>
+            <input id="editVotingItemTitle" type="text" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;font-size:14px" placeholder="请输入表决项标题" />
+            </div>
+            <div>
+            <label style="display:block;margin-bottom:4px;font-size:14px">表决项内容</label>
+            <textarea id="editVotingItemContent" rows="3" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;font-size:14px" placeholder="请输入表决项内容（可选）"></textarea>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button id="cancelEditVotingItem" class="btn">取消</button>
+            <button id="confirmEditVotingItem" class="btn primary">确定</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 添加选项模态框 -->
+    <div id="addOptionModal" style="position: fixed; inset: 0px; background: rgba(0, 0, 0, 0.4); display: none; align-items: center; justify-content: center; z-index: 1000000;">
+      <div style="background: white; padding: 16px; border-radius: 8px; min-width: 300px; max-width: 500px; box-shadow: rgba(0, 0, 0, 0.2) 0px 8px 24px;">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div style="font-size:16px;font-weight:bold">添加选项</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div>
+            <label style="display:block;margin-bottom:4px;font-size:14px">选项标题</label>
+            <input id="optionTitle" type="text" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;font-size:14px" placeholder="请输入选项标题" />
+            </div>
+            <div>
+            <label style="display:block;margin-bottom:4px;font-size:14px">选项内容</label>
+            <textarea id="optionContent" rows="3" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;font-size:14px" placeholder="请输入选项内容（可选）"></textarea>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button id="cancelAddOption" class="btn">取消</button>
+            <button id="confirmAddOption" class="btn primary">确定</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 编辑选项模态框 -->
+    <div id="editOptionModal" style="position: fixed; inset: 0px; background: rgba(0, 0, 0, 0.4); display: none; align-items: center; justify-content: center; z-index: 1000000;">
+      <div style="background: white; padding: 16px; border-radius: 8px; min-width: 300px; max-width: 500px; box-shadow: rgba(0, 0, 0, 0.2) 0px 8px 24px;">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div style="font-size:16px;font-weight:bold">编辑选项</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div>
+            <label style="display:block;margin-bottom:4px;font-size:14px">选项标题</label>
+            <input id="editOptionTitle" type="text" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;font-size:14px" placeholder="请输入选项标题" />
+            </div>
+            <div>
+            <label style="display:block;margin-bottom:4px;font-size:14px">选项内容</label>
+            <textarea id="editOptionContent" rows="3" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;font-size:14px" placeholder="请输入选项内容（可选）"></textarea>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button id="cancelEditOption" class="btn">取消</button>
+            <button id="confirmEditOption" class="btn primary">确定</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 票权人列表模态框 -->
+     <div id="eligibleVotersModal" style="position: fixed; inset: 0px; background: rgba(0, 0, 0, 0.4); display: none; align-items: center; justify-content: center; z-index: 1000000;">
+       <div style="background: white; padding: 20px; border-radius: 8px; min-width: 400px; max-width: 600px; max-height: 80vh; box-shadow: rgba(0, 0, 0, 0.2) 0px 8px 24px; overflow-y: auto;">
+         <div style="display:flex;flex-direction:column;gap:16px">
+           <div style="font-size:18px;font-weight:bold">票权人列表</div>
+           <div style="max-height: 400px; overflow-y: auto;">
+             <div id="eligibleVotersList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
+               <!-- 票权人将在这里动态生成 -->
+             </div>
+           </div>
+           <div style="display:flex;gap:8px;justify-content:flex-end">
+             <button id="closeEligibleVotersBtn" class="btn">关闭</button>
+           </div>
+         </div>
+       </div>
+     </div>
+
+  </main>
+
+  <script src="js/apiUtil.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/uiUtil.js"></script>
+  <script src="js/timeUtil.js"></script>
+  <script src="js/issueUtil.js"></script>
+  <script src="js/voteUtil.js"></script>
+  <script src="js/opinionUtil.js"></script>
+  <script src="js/issueMarkButtons.js"></script>
+  <script src="js/issueDetailPage.js"></script>
+</body>
+</html>     

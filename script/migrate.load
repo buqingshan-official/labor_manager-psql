@@ -1,0 +1,8 @@
+LOAD DATABASE
+     FROM mysql://root:your_password@127.0.0.1/task_manager
+     INTO postgresql://your_name:your_password@127.0.0.1/task_manager
+    WITH include drop, create tables, create indexes, create no schema
+      alter schema 'task_manager' rename to 'public';
+      workers = 8, batch rows = 25000,
+      prefetch rows = 10000, reset sequences;
+  

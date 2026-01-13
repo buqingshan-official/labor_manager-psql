@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>劳动记录修改历史</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1>劳动记录修改历史</h1>
+    <div style="text-align: center; margin: 16px 0;">
+      <button class="btn primary" onclick="window.location.href='live.html'">返回实况页面</button>
+    </div>
+    <div id="modifyRecords">
+      <h3>被修改过的劳动记录</h3>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>操作</th>
+              <th>开始时间</th>
+              <th>结束时间</th>
+              <th>成员昵称</th>
+              <th>劳动名称</th>
+              <th>内容</th>
+              <th>工时</th>
+              <th>权重</th>
+              <th>工分</th>
+              <th>修改时间</th>
+            </tr>
+          </thead>
+          <tbody id="modifyRecords_tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <script src="js/apiUtil.js"></script>
+    <script src="js/imageUtil.js"></script>
+    <script src="js/uiUtil.js"></script>
+    <script src="js/timeUtil.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/laborModifyRecordsPage.js"></script>
+  </main>
+</body>
+</html>

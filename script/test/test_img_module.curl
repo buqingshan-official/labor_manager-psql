@@ -1,0 +1,26 @@
+
+--------------------------------------------------
+4. 自测 curl
+--------------------------------------------------
+```bash
+# 登录拿到 cookie（略）
+curl -c cookie.txt -X POST http://localhost:8888/api/login \
+  -H "Content-Type: application/json" \
+  -d '{"wechat":"18337175194","password":"3.1415926"}'
+
+
+
+# 上传
+curl -b cookie.txt -F "file=@test.jpg" \
+     -F "service_object=labor_5" \
+     http://localhost:8888/api/images
+
+# 返回
+{"ok":true,"image_url":"/static/images/labor_5_1_2025-12-30_143000.jpg"}
+
+查询
+curl -b cookie.txt "http://localhost:8888/api/get_labor_images?labor_id=3624"
+
+# 删除
+curl -b cookie.txt -X DELETE \
+     "http://localhost:8888/api/images?image_name=labor_5_1_2025-12-30_143000.jpg"

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>民主决策 - 议题列表</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1>民主决策</h1>
+
+    <!-- 用户信息 -->
+    <div id="userInfo" style="text-align:center;margin-bottom:24px"></div>
+
+    <!-- 搜索栏 -->
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="text" id="searchInput" placeholder="搜索议题标题和内容..." style="flex:1;padding:8px;border:1px solid #ddd;border-radius:4px" />
+        <button id="searchBtn" class="btn">搜索</button>
+        <button id="createIssueBtn" class="btn primary">发布议题</button>
+      </div>
+    </div>
+
+    <!-- 仪表盘 -->
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;text-align:center">
+        <div>
+          <div style="font-size:24px;font-weight:bold;color:#007bff" id="totalIssues">0</div>
+          <div style="color:#666">总议题数</div>
+        </div>
+        <div>
+          <div style="font-size:24px;font-weight:bold;color:#28a745" id="totalOpinions">0</div>
+          <div style="color:#666">意见贡献数</div>
+        </div>
+        <div>
+          <div style="font-size:24px;font-weight:bold;color:#ffc107" id="pendingIssues">0</div>
+          <div style="color:#666">待表决</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 标签页 -->
+    <div class="tabs" style="margin-bottom:16px">
+      <button class="tab-btn active" data-tab="all">全部</button>
+      <button class="tab-btn" data-tab="collecting">征求意见中</button>
+      <button class="tab-btn" data-tab="voting">待表决</button>
+      <button class="tab-btn" data-tab="submitted">我提交的</button>
+      <button class="tab-btn" data-tab="favorite">我关注的</button>
+    </div>
+
+    <!-- 筛选面板 -->
+    <div class="card" id="filterPanel" style="margin-bottom:16px;display:none">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+        <div>
+          <label style="display:block;margin-bottom:4px">议题类型</label>
+          <select id="typeFilter">
+            <option value="">全部</option>
+            <option value="周报">周报</option>
+            <option value="公开周报">公开周报</option>
+            <option value="财务汇报">财务汇报</option>
+            <option value="工分汇报">工分汇报</option>
+            <option value="重要事件">重要事件</option>
+            <option value="大额预算审批">大额预算审批</option>
+            <option value="集体制度修订">集体制度修订</option>
+            <option value="制度履行">制度履行</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;margin-bottom:4px">状态</label>
+          <select id="statusFilter">
+            <option value="">全部</option>
+            <option value="征求意见中">征求意见中</option>
+            <option value="待表决">待表决</option>
+            <option value="已表决通过">已表决通过</option>
+            <option value="已表决未通过">已表决未通过</option>
+            <option value="已表决暂缓">已表决暂缓</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;margin-bottom:4px">是否紧急</label>
+          <select id="emergencyFilter">
+            <option value="">全部</option>
+            <option value="true">紧急</option>
+            <option value="false">非紧急</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:end">
+          <button id="applyFilters" class="btn">应用筛选</button>
+          <button id="clearFilters" class="btn" style="margin-left:8px">清除</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 议题列表 -->
+    <div id="issuesList">
+      <!-- 议题卡片将在这里动态生成 -->
+    </div>
+
+    <!-- 加载更多按钮 -->
+    <div style="text-align:center;margin:24px 0">
+      <button id="loadMoreBtn" class="btn" style="display:none">加载更多</button>
+    </div>
+
+    <!-- 空状态 -->
+    <div id="emptyState" class="card" style="text-align:center;display:none">
+      <div style="padding:48px">
+        <div style="font-size:48px;margin-bottom:16px">📋</div>
+        <div style="font-size:18px;margin-bottom:8px">暂无议题</div>
+        <div style="color:#666;margin-bottom:24px">点击"发布议题"按钮创建第一个议题</div>
+        <button id="createFirstIssueBtn" class="btn primary">发布议题</button>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="js/apiUtil.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/uiUtil.js"></script>
+  <script src="js/timeUtil.js"></script>
+  <script src="js/issueUtil.js"></script>
+  <script src="js/issuesPage.js"></script>
+</body>
+</html>

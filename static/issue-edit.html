@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>民主决策 - 议题编辑</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <div style="margin-bottom:16px">
+      <button id="backBtn" class="btn">← 返回列表</button>
+    </div>
+
+    <h1 id="pageTitle">发布议题</h1>
+
+    <!-- 用户信息 -->
+    <div id="userInfo" style="text-align:center;margin-bottom:24px"></div>
+
+    <div class="card">
+      <form id="issueForm">
+        <!-- 基本信息 -->
+        <div style="margin-bottom:24px">
+          <h3>基本信息</h3>
+
+          <div style="margin-bottom:12px">
+            <label style="display:block;margin-bottom:4px;font-weight:bold">议题名称 <span style="color:red">*</span></label>
+            <input type="text" name="title" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px" placeholder="请输入议题名称" required />
+          </div>
+
+          <div style="margin-bottom:12px">
+            <label style="display:flex;align-items:center;gap:8px;margin-bottom:4px;font-weight:bold">
+              <input type="checkbox" name="is_emergency" />
+              是否紧急会议
+            </label>
+            <div style="color:#666;font-size:14px">勾选后将触发语音播报通知</div>
+          </div>
+
+          <div style="margin-bottom:12px">
+            <label style="display:block;margin-bottom:4px;font-weight:bold">议题类型 <span style="color:red">*</span></label>
+            <select name="type" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px" required>
+              <option value="">请选择议题类型</option>
+              <option value="周报">周报</option>
+              <option value="公开周报">公开周报</option>
+              <option value="财务汇报">财务汇报</option>
+              <option value="工分汇报">工分汇报</option>
+              <option value="重要事件">重要事件</option>
+              <option value="个人诉求">个人诉求</option>
+              <option value="大额预算审批">大额预算审批</option>
+              <option value="集体制度修订">集体制度修订</option>
+              <option value="制度履行">制度履行</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+
+          <div style="margin-bottom:12px">
+            <label style="display:block;margin-bottom:4px;font-weight:bold">提议人 <span style="color:red">*</span></label>
+            <select name="proposer_id" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px" required>
+              <option value="">请选择提议人</option>
+              <!-- 成员选项将在这里动态生成 -->
+            </select>
+            <div style="color:#666;font-size:14px;margin-top:4px">选择提出此议题的成员，您可以代表其他人提交议题</div>
+          </div>
+        </div>
+
+        <!-- 议题详情 -->
+        <div style="margin-bottom:24px">
+          <h3>议题简介</h3>
+          <div style="margin-bottom:12px">
+            <textarea name="content" rows="6" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px" placeholder="简要概述议题内容..." required></textarea>
+          </div>
+
+          <div style="margin-bottom:12px">
+            <label style="display:block;margin-bottom:4px;font-weight:bold">提出问题</label><!--事实材料-->
+            <textarea name="facts_materials" rows="6" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px" placeholder="是什么->通过调查研究工作得到事实材料案例" ></textarea>
+          </div>
+
+          <div style="margin-bottom:12px">
+            <label style="display:block;margin-bottom:4px;font-weight:bold">分析问题</label><!--观点分析-->
+            <textarea name="opinion_analysis" rows="6" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px" placeholder="为什么->5WHY分析法深入问题原因" ></textarea>
+          </div>
+
+          <div style="margin-bottom:12px">
+            <label style="display:block;margin-bottom:4px;font-weight:bold">解决问题</label><!--表决流程-->
+            <textarea name="voting_proposal" rows="6" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px" placeholder="怎么办->需要表决通过的问题解决方案" ></textarea>
+          </div>
+
+          <div id="votingProposalsSection" style="display:none;margin-bottom:12px">
+            <label style="display:block;margin-bottom:4px;font-weight:bold">表决内容</label>
+            <div id="proposalsList">
+              <!-- 动态生成的方案输入框 -->
+            </div>
+            <button type="button" id="addProposalBtn" class="btn" style="margin-top:8px">+ 添加表决方案</button>
+          </div>
+        </div>
+
+        <!-- 附件上传 -->
+        <div style="margin-bottom:24px">
+          <h3>附件上传</h3>
+          <div style="margin-bottom:12px">
+            <input type="file" id="fileInput" multiple accept=".docx,.ppt,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.mp3,.mp4,.pdf" style="display:block" />
+            <div style="color:#666;font-size:14px;margin-top:4px">支持文档、图片、音频、视频文件</div>
+          </div>
+          <div id="fileList" style="margin-top:12px">
+            <!-- 已选择的文件将在这里显示 -->
+          </div>
+        </div>
+
+        <!-- 发布设置 -->
+        <div style="margin-bottom:24px">
+          <h3>发布设置</h3>
+
+          <div style="margin-bottom:12px">
+            <label style="display:block;margin-bottom:4px;font-weight:bold">提交对象 <span style="color:red">*</span></label>
+            <div style="display:flex;gap:8px;margin-bottom:8px">
+              <label style="display:flex;align-items:center;gap:4px">
+                <input type="radio" name="submission_target_type" value="all" checked />
+                全体成员
+              </label>
+              <label style="display:flex;align-items:center;gap:4px">
+                <input type="radio" name="submission_target_type" value="dongguan" />
+                东莞成员
+              </label>
+              <label style="display:flex;align-items:center;gap:4px">
+                <input type="radio" name="submission_target_type" value="custom" />
+                自选成员
+              </label>
+            </div>
+            <div id="memberSelector" style="display:none">
+              <select id="memberSelect" multiple style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;min-height:100px">
+                <!-- 成员选项将在这里动态生成 -->
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px">
+            <label style="display:block;margin-bottom:4px;font-weight:bold">期望表决日期 <span style="color:red">*</span></label>
+            <input type="date" name="voting_date" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px" required />
+          </div>
+
+          <div style="margin-bottom:12px">
+            <label style="display:block;margin-bottom:4px;font-weight:bold">代议人 (可选)</label>
+            <select name="deputy_id" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px">
+              <option value="">无</option>
+              <!-- 成员选项将在这里动态生成 -->
+            </select>
+          </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div style="border-top:1px solid #eee;padding-top:24px">
+          <div style="display:flex;gap:8px">
+            <button type="submit" id="submitBtn" class="btn primary" style="flex:1">发布议题</button>
+            <button type="button" id="previewBtn" class="btn">预览</button>
+            <button type="button" id="cancelBtn" class="btn">取消</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- 模板内容 -->
+    <div id="templates" style="display:none">
+      <div id="factTemplate">
+# 事实材料
+
+## 事件经过
+[客观描述事件的经过]
+
+## 相关数据
+[相关的数据和证据]
+
+## 当前状况
+[当前的情况描述]
+      </div>
+
+      <div id="analysisTemplate">
+# 观点分析
+
+## 问题分析
+[对问题的深入分析]
+
+## 影响评估
+[对相关方的影响]
+
+## 原因分析
+[问题产生的原因]
+      </div>
+
+      <div id="solutionTemplate">
+# 解决方案
+
+## 方案一
+[详细描述方案一]
+
+### 优点
+[方案一的优点]
+
+### 缺点
+[方案一的缺点]
+
+## 方案二
+[详细描述方案二]
+
+### 优点
+[方案二的优点]
+
+### 缺点
+[方案二的缺点]
+
+## 推荐方案
+[推荐的方案和理由]
+      </div>
+    </div>
+
+  </main>
+
+  <script src="js/apiUtil.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/uiUtil.js"></script>
+  <script src="js/timeUtil.js"></script>
+  <script src="js/issueUtil.js"></script>
+  <script src="js/issueEditPage.js"></script>
+</body>
+</html>

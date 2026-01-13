@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>登录 / 注册</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* 眼睛图标基本样式 */
+    .pwd-box{position:relative;display:inline-block;width:100%}
+    .pwd-box input{width:100%;padding-right:36px;box-sizing:border-box}
+    .eye{
+      position:absolute;right:8px;top:50%;transform:translateY(-50%);
+      width:20px;height:20px;cursor:pointer;fill:#666
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>登录 / 注册</h1>
+
+    <!-- 登录卡片 -->
+    <div class="card">
+      <h3>登录</h3>
+      <label>微信号</label>
+      <input id="login_wechat"/>
+
+      <label>密码</label>
+      <div class="pwd-box">
+        <input id="login_pwd" type="password"/>
+        <!-- 眼睛图标 -->
+        <svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 6a9.77 9.77 0 0 0-8.82 5.5 9.77 9.77 0 0 0 8.82 5.5 9.77 9.77 0 0 0 8.82-5.5A9.77 9.77 0 0 0 12 6m0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7m0-5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>
+        </svg>
+      </div>
+
+      <button id="btn_login">登录</button>
+    </div>
+
+    <!-- 注册卡片 -->
+    <div class="card">
+      <h3>注册（创建申请成员账户，需要核心成员批准）</h3>
+      <label>微信号</label>
+      <input id="reg_wechat"/>
+
+      <label>昵称</label>
+      <input id="reg_nick"/>
+
+      <label>密码</label>
+      <div class="pwd-box">
+        <input id="reg_pwd" type="password"/>
+        <svg class="eye" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 6a9.77 9.77 0 0 0-8.82 5.5 9.77 9.77 0 0 0 8.82 5.5 9.77 9.77 0 0 0 8.82-5.5A9.77 9.77 0 0 0 12 6m0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7m0-5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>
+        </svg>
+      </div>
+
+      <button id="btn_reg">注册</button>
+    </div>
+    <!-- 刷新缓存按钮 -->
+    <button class="refresh-cache-btn" onclick="refreshCache()" title="点击刷新所有静态资源缓存">
+        🔄 刷新缓存
+    </button>
+    <div id="msg"></div>
+
+  </main>
+
+  <!-- 脚本：切换可见性 -->
+  <script>
+    // 给所有眼睛图标绑定点击事件
+    document.querySelectorAll('.eye').forEach(eye => {
+      eye.addEventListener('click', function () {
+        const input = this.previousElementSibling; // 紧邻的 input
+        const isPwd = input.type === 'password';
+        input.type = isPwd ? 'text' : 'password';
+        // 可选：切换图标样式（睁眼/闭眼）
+        this.style.opacity = isPwd ? '0.5' : '1';
+      });
+    });
+  </script>
+      <script>
+        // 刷新缓存函数
+        function refreshCache() {
+            // 方法1：通过更新版本号参数
+            const timestamp = new Date().getTime();
+            
+            // 刷新CSS
+            const cssLinks = document.querySelectorAll('link[rel="stylesheet"]');
+            cssLinks.forEach(link => {
+                const href = link.href.split('?')[0];
+                link.href = href + '?v=' + timestamp;
+            });
+            
+            // 刷新JS
+            const scripts = document.querySelectorAll('script[src]');
+            scripts.forEach(script => {
+                if (script.id === 'main-script') { // 只刷新特定的脚本
+                    const src = script.src.split('?')[0];
+                    const newScript = document.createElement('script');
+                    newScript.src = src + '?v=' + timestamp;
+                    newScript.onload = () => {
+                        script.remove();
+                        console.log('JS缓存已刷新');
+                    };
+                    document.head.appendChild(newScript);
+                }
+            });
+            
+            // 方法2：强制刷新整个页面（可选）
+            // window.location.reload(true); // true表示强制从服务器重新加载
+            
+            // 显示提示
+            showNotification('缓存已刷新！');
+        }
+        
+        // 显示通知函数
+        function showNotification(message) {
+            // 创建通知元素
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                background: #28a745;
+                color: white;
+                padding: 15px 20px;
+                border-radius: 5px;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+                z-index: 1001;
+                font-family: Arial, sans-serif;
+                animation: slideIn 0.3s ease-out;
+            `;
+            notification.textContent = message;
+            
+            // 添加动画样式
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            document.body.appendChild(notification);
+            
+            // 3秒后自动移除
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => {
+                    notification.remove();
+                    style.remove();
+                }, 300);
+            }, 3000);
+        }
+        
+        // 可选：添加键盘快捷键 (Ctrl+Shift+R)
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.shiftKey && e.key === 'R') {
+                e.preventDefault();
+                refreshCache();
+            }
+        });
+    </script>
+
+  <script src="js/apiUtil.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/authPage.js"></script>
+  <script>console.log(5);</script>
+</body>
+</html>

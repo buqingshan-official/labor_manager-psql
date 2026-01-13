@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>所有评价记录</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <main>
+        <button id="backToEvalBtn" class="btn primary" onclick="window.location.href='evaluation.html'">返回评价系统</button>
+        <h1>所有评价记录</h1>
+        <div class="card">
+            <div class="search-container">
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input type="text" id="searchInput" placeholder="搜索选定字段..." class="search-input" style="flex: 1;">
+                    <button id="fieldFilterBtn" class="btn">筛选字段</button>
+                    <button id="dateFilterBtn" class="btn">选择时间</button>
+                </div>
+            </div>
+            <div id="evalRecordsContent">
+                <table class="simple-table">
+                    <thead id="evalRecordsTableHead">
+                        <tr>
+                            <th>操作</th>
+                            <th>评价人</th>
+                            <th>成员昵称</th>
+                            <th>劳动名称</th>
+                            <th>评价系数</th>
+                            <th>原工分</th>
+                            <th>新工分</th>
+                            <th>创建时间</th>
+                        </tr>
+                    </thead>
+                    <tbody id="evalRecordsTableBody">
+                    </tbody>
+                </table>
+                <div class="pagination" style="margin-top: 20px; text-align: center;" id="paginationControls">
+                </div>
+                <div style="text-align: right;" id="exportControls">
+                    <button id="exportEvalRecordsBtn" class="btn primary">导出评价记录</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- 评价记录详情模态窗口 -->
+    <div id="viewEvalModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>评价记录详情</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="evalDetailContent">
+                    <!-- 详情内容将通过JavaScript动态填充 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="closeDetailBtn" class="btn">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 字段筛选模态窗口 -->
+    <div id="fieldFilterModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>筛选字段</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="fieldCheckList" style="display: flex; flex-direction: column; gap: 10px;">
+                    <!-- 动态插入位置 -->
+                    <label><input type="checkbox" id="searchEvaluator" checked> 评价人</label>
+                    <label><input type="checkbox" id="searchNickname" checked> 成员昵称</label>
+                    <label><input type="checkbox" id="searchLaborName" checked> 劳动名称</label>
+                    <label><input type="checkbox" id="searchLaborContent" checked> 劳动内容</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="applyFieldFilterBtn" class="btn primary">应用筛选</button>
+                <button id="clearFieldFilterBtn" class="btn">重置</button>
+                <button id="closeFieldFilterBtn" class="btn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建时间筛选模态窗口 -->
+    <div id="dateFilterModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>创建时间筛选</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <div>
+                        <label for="startDate">开始日期:</label>
+                        <input type="date" id="startDate" class="search-input">
+                    </div>
+                    <div>
+                        <label for="endDate">结束日期:</label>
+                        <input type="date" id="endDate" class="search-input">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="applyFilterBtn" class="btn primary">应用筛选</button>
+                <button id="clearFilterBtn" class="btn">清除筛选</button>
+                <button id="closeFilterBtn" class="btn">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 导出日期筛选模态窗口 -->
+    <div id="exportDateFilterModal" class="modal" style="position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:99999;">
+        <div style="background:white;padding:16px;border-radius:8px;width:auto;min-width:300px;max-width:400px;box-shadow:0 8px 24px rgba(0,0,0,0.2);">
+            <h3>导出评价记录</h3>
+            <div style="display:flex;flex-direction:column;gap:8px">
+                <label>开始日期 <input id="exportStartDate" type="date" /></label>
+                <label>结束日期 <input id="exportEndDate" type="date" /></label>
+                <p style="color:#666;font-size:14px;margin:0;">留空则导出所有记录</p>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+                    <button id="exportCancelBtn" class="btn">取消</button>
+                    <button id="exportApplyBtn" class="btn primary">导出</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="js/apiUtil.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/imageUtil.js"></script>
+    <script src="js/uiUtil.js"></script>
+    <script src="js/eval-recordsPage.js"></script>
+</body>
+</html>

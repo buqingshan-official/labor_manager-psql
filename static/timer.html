@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>劳动计时</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1>劳动计时</h1>
+    <div style="text-align:center;margin:24px 0">
+      <div id="userInfo" style="margin-bottom:16px"></div>
+      <div class="big-btn-wrap">
+        <button id="bigBtn" class="big-btn">开始</button>
+      </div>
+    </div>
+    <div id="history">
+      <div style="display: flex; justify-content: flex-start; align-items: center; gap: 10px; margin-bottom: 10px;">
+        <h3 id="history_name">最近记录</h3>
+        <!-- todo: button id="filterOvertimeLaborBtn" class="btn">加班</button-->
+      </div>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>操作</th>
+              <th>开始时间</th>
+              <th>结束时间</th>
+              <th>成员昵称</th>
+              <th>劳动名称</th>
+              <th>内容</th>
+              <th>工时</th>
+              <th>权重</th>
+              <th>工分</th>
+            </tr>
+          </thead>
+          <tbody id="history_tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="laborInfoModal" style="position: fixed; inset: 0px; background: rgba(0, 0, 0, 0.4); display: none; align-items: center; justify-content: center; z-index: 1000000;">
+      <div style="background: white; padding: 16px; border-radius: 8px; min-width: 300px; max-width: 500px; box-shadow: rgba(0, 0, 0, 0.2) 0px 8px 24px;">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div style="font-size:16px;font-weight:bold">完成劳动记录</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div>
+            <label style="display:block;margin-bottom:4px;font-size:14px">劳动名称</label>
+            <input id="laborInfoName" type="text" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;font-size:14px" placeholder="请输入劳动名称" />
+            </div>
+            <div>
+            <label style="display:block;margin-bottom:4px;font-size:14px">劳动内容</label>
+            <textarea id="laborInfoContent" rows="3" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;font-size:14px" placeholder="请输入劳动内容"></textarea>
+            </div>
+            <div>
+            <label style="display:block;margin-bottom:4px;font-size:14px">权重 (默认: 1.0)</label>
+            <input id="laborInfoWeight" type="text" style="width:100%;padding:8px;border:1px solid #ddd;border-radius:4px;font-size:14px" placeholder="1.0" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button id="laborInfoCancel" class="btn">取消</button>
+            <button id="laborInfoOk" class="btn primary">确定</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="js/apiUtil.js"></script>
+    <script src="js/imageUtil.js"></script>
+    <script src="js/uiUtil.js"></script>
+    <script src="js/timeUtil.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/timerPage.js"></script>    
+  </main>
+</body>
+</html>

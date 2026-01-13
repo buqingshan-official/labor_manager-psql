@@ -1,0 +1,14 @@
+[Unit]
+Description=task_manager-psql.go http server
+After=network.target
+
+[Service]
+ExecStart=/home/your_name/labor_manager-psql/myapp
+WorkingDirectory=/home/your_name/labor_manager-psql
+Restart=always
+User=your_name
+Environment=PATH=/usr/bin:/usr/local/bin
+Environment=GO_ENV=production
+
+[Install]
+WantedBy=multi-user.target

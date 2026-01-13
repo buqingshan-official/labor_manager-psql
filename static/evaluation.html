@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评价系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <main>
+        <h1>评价系统</h1>
+        <div style="margin-bottom: 15px; text-align: right;">
+            <button id="viewAllEvalsBtn" class="btn primary">查看全部评价记录</button>
+            <button id="compareScoresBtn" class="btn primary" style="margin-left: 10px;">全部成员评分对比</button>
+        </div>
+        
+        <div id="statisticsContainer" style="display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap;">
+            <div class="card" style="flex: 1; min-width: 280px;">
+                <h3>基本统计</h3>
+                <div id="basicStats">
+                    <p>加载中...</p>
+                </div>
+            </div>
+            <div class="card" style="flex: 1; min-width: 280px;">
+                <h3>评价比例</h3>
+                <div id="evalRatio">
+                    <p>加载中...</p>
+                </div>
+            </div>
+            <div class="card" style="flex: 1; min-width: 280px;">
+                <h3>工时排名</h3>
+                <div id="hoursRanking">
+                    <p>加载中...</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div id="searchContainer" style="margin-bottom: 5px;">
+                <input type="text" id="searchInput" placeholder="请输入成员名称、劳动名称或劳动内容进行搜索" style="width: 70%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; margin-right: 10px;">
+                <button id="searchBtn" class="btn primary" style="padding: 10px 20px;">搜索</button>
+                <button id="clearSearchBtn" class="btn secondary" style="padding: 10px 20px; margin-left: 10px;">清空</button>
+                <button id="dateFilterBtn" class="btn primary" style="padding: 10px 20px; margin-left: 10px;">筛选日期</button>
+                <div id="dateFilterContainer" style="display: none; margin-top: 10px; padding: 10px; background: var(--bg-secondary); border-radius: 4px;">
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <label for="startDate">开始日期：</label>
+                        <input type="date" id="startDate" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <label for="endDate">结束日期：</label>
+                        <input type="date" id="endDate" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                        <button id="applyDateFilterBtn" class="btn primary" style="padding: 8px 16px;">应用</button>
+                        <button id="clearDateFilterBtn" class="btn secondary" style="padding: 8px 16px;">清除</button>
+                    </div>
+                </div>
+            </div>
+            <div id="evaluationContent">
+                <div class="card">
+                    <table>
+                    <thead>
+                        <tr>
+                        <th>开始时间</th>
+                        <th>结束时间</th>
+                        <th>成员昵称</th>
+                        <th>劳动名称</th>
+                        <th>劳动内容</th>
+                        <th>原工时</th>
+                        <th>原权重</th>
+                        <th>原工分</th>
+                        <th>评价系数</th>
+                        <th>新工分</th>
+                        <th>评价</th>
+                        <th>评价记录</th>
+                        </tr>
+                    </thead>
+                    <tbody id="evaluationTbody"></tbody>
+                    </table>
+                    <div id="evaluationTpagi" class="pagination">
+                        <button id="prevPageBtn" class="btn">上一页</button>
+                        <span>第 ${laborsCurrentPage} / ${totalPages} 页 (共 ${totalRecords} 条记录)</span>
+                        <button id="nextPageBtn" class="btn">下一页</button>
+                    </div>
+                    <div style="text-align: right; margin-top: 8px;">
+                    <button id="exportEvalBtn" class="btn primary">导出新工分记录</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- 评价模态窗口 -->
+    <div id="evalModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>评价劳动记录</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="modalLaborId">
+
+                <!-- 两列布局容器 -->
+                <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                    <!-- 左列：劳动记录详情 -->
+                    <div class="labor-record-details" style="flex: 1; min-width: 280px; padding: 15px; background-color: var(--bg-card); border-radius: 8px; border: 1px solid var(--border);">
+                        <h3 style="margin-top: 0; margin-bottom: 15px; color: var(--text-primary);">劳动记录详情</h3>
+                        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px;">
+                            <div class="detail-item"><strong>开始时间：</strong><span id="modalStartTime"></span></div>
+                            <div class="detail-item"><strong>结束时间：</strong><span id="modalEndTime"></span></div>
+                            <div class="detail-item"><strong>成员昵称：</strong><span id="modalMemberName"></span></div>
+                            <div class="detail-item"><strong>劳动名称：</strong><span id="modalLaborName"></span></div>
+                            <div class="detail-item"><strong>劳动内容：</strong><span id="modalLaborContent"></span></div>
+                            <div class="detail-item">
+                                <strong>劳动内容图片：</strong>
+                                <div id="modalLaborImages" class="image-preview-container" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;"></div>
+                            </div>
+                            <div class="detail-item"><strong>原工时：</strong><span id="modalOriginalHours"></span></div>
+                            <div class="detail-item"><strong>原权重：</strong><span id="modalOriginalWeight"></span></div>
+                            <div class="detail-item"><strong>原工分：</strong><span id="modalOriginalPoints"></span></div>
+                        </div>
+                    </div>
+
+                    <!-- 右列：评价输入区域 -->
+                    <div class="evaluation-input" style="flex: 1; min-width: 280px; padding: 15px; background-color: var(--bg-card); border-radius: 8px; border: 1px solid var(--border);">
+                        <h3 style="margin-top: 0; margin-bottom: 15px; color: var(--text-primary);">进行评价</h3>
+                        <div style="display: flex; flex-direction: column; gap: 15px;">
+                            <div>
+                                <label for="modalEvalCoeff" style="display: block; margin-bottom: 5px; font-weight: bold;">评价系数 *</label>
+                                <input type="text" id="modalEvalCoeff" placeholder="评价系数" style="width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 4px;">
+                            </div>
+                            <div>
+                                <label for="modalEvalReason" style="display: block; margin-bottom: 5px; font-weight: bold;">评价理由 *</label>
+                                <textarea id="modalEvalReason" placeholder="请输入评价理由" style="width: 100%; min-height: 80px; padding: 8px; border: 1px solid var(--border); border-radius: 4px; resize: vertical;"></textarea>
+                            </div>
+                            <div>
+                                <label for="modalEvalEvidence" style="display: block; margin-bottom: 5px; font-weight: bold;">事实依据 *</label>
+                                <textarea id="modalEvalEvidence" placeholder="请输入事实依据" style="width: 100%; min-height: 80px; padding: 8px; border: 1px solid var(--border); border-radius: 4px; resize: vertical;"></textarea>
+                            </div>
+                            <div>
+                                <label style="display: block; margin-bottom: 5px; font-weight: bold;">上传图片</label>
+                                <input type="file" id="evalImageUpload" accept="image/*" multiple style="margin-bottom: 10px; width: 100%;">
+                                <button id="evalImageUploadBtn" class="btn" style="margin-bottom: 10px;">上传图片</button>
+                                <div id="evalImagePreview" class="image-preview-container" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="saveEvalBtn" class="btn">保存评价</button>
+                <button id="closeEvalBtn" class="btn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 查看评价记录模态窗口 -->
+    <div id="viewEvalModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>查看评价记录</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body" id="viewEvalContent">
+                <!-- 评价记录内容将通过JavaScript动态生成 -->
+            </div>
+            <div class="modal-footer">
+                <button id="closeViewEvalBtn" class="btn">关闭</button>
+            </div>
+        </div>
+    </div>
+    <!-- 导出日期筛选模态窗口 -->
+    <div id="exportDateFilterModal" class="modal" style="position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:99999;">
+        <div style="background:white;padding:16px;border-radius:8px;width:auto;min-width:300px;max-width:400px;box-shadow:0 8px 24px rgba(0,0,0,0.2);">
+            <h3>导出评价记录</h3>
+            <div style="display:flex;flex-direction:column;gap:8px">
+                <label>开始日期 <input id="exportStartDate" type="date" /></label>
+                <label>结束日期 <input id="exportEndDate" type="date" /></label>
+                <p style="color:#666;font-size:14px;margin:0;">留空则导出所有记录</p>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+                    <button id="exportCancelBtn" class="btn">取消</button>
+                    <button id="exportApplyBtn" class="btn primary">导出</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <script src="js/apiUtil.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/imageUtil.js"></script>
+    <script src="js/timeUtil.js"></script>
+    <script src="js/uiUtil.js"></script>
+    <script src="js/evalutionPage.js"></script>
+</body>
+</html>

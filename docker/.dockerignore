@@ -1,0 +1,19 @@
+# Binaries and build artifacts
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# IDE and VCS
+.vscode/
+.idea/
+.git/
+
+# Local files
+config.json
+uploads/
+
+# Go specific
+**/vendor/
+**/*.test

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成员人事</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <main>
+        <style>
+            .editable-cell {
+                cursor: pointer;
+                transition: background-color 0.2s;
+            }
+            .editable-cell:hover {
+                background-color: #f5f5f5;
+            }
+        </style>
+        <h1>成员人事</h1>
+        <div class="card">
+            <h3>成员管理</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>操作</th>
+                        <th>成员昵称</th>
+                        <th>成员权限</th>
+                        <th>成员状态</th>
+                        <th>手机号码</th>
+                        <th>所属部分</th>
+                        <th>组织职务</th>
+                        <th>工作职务</th>
+                        <th>加入日期</th>
+                    </tr>
+                </thead>
+                <tbody id="membersTbody">
+                    <!-- 成员数据将通过JavaScript动态加载 -->
+                </tbody>
+            </table>
+        </div>
+        <div class="card" style="margin-top: 5px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h3 style="margin: 0;">休假管理</h3>
+                <button id="applyLeaveBtn" class="btn primary">申请休假</button>
+            </div>
+            <table style="border-spacing: 0; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th style="padding-right: 1px;">操作</th>
+                        <th>成员昵称</th>
+                        <th>休假状态</th>
+                        <th>本周休假/天</th>
+                        <th>上周休假/天</th>
+                        <th>本月休假/天</th>
+                        <th>上月休假/天</th>
+                        <th>休假日期</th>
+                    </tr>
+                </thead>
+                <tbody id="leaveTbody">
+                    <!-- 休假数据将通过JavaScript动态加载 -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- 申请休假模态窗口 -->
+    <div id="applyLeaveModal" class="modal" style="position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:99999;">
+        <div style="background:white;padding:20px;border-radius:8px;width:auto;min-width:300px;max-width:400px;box-shadow:0 8px 24px rgba(0,0,0,0.2);">
+            <h3 style="margin-top: 0;">申请休假</h3>
+            <div style="display:flex;flex-direction:column;gap:16px">
+                <div>
+                    <label for="leaveDate">休假日期：</label>
+                    <input id="leaveDate" type="date" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; width: 100%; box-sizing: border-box;" />
+                </div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+                    <button id="cancelLeaveBtn" class="btn">取消</button>
+                    <button id="confirmLeaveBtn" class="btn primary">确认</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/apiUtil.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/imageUtil.js"></script>
+    <script src="js/timeUtil.js"></script>
+    <script src="js/uiUtil.js"></script>
+    <script src="js/member-hrPage.js"></script>
+</body>
+</html>

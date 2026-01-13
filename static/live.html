@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>劳动实况</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1>劳动实况</h1>
+
+    <div class="card">
+      <h3>成员状态</h3>
+      <table id="usersTable" class="simple-table">
+        <thead><tr><th>操作</th><th>成员昵称</th><th>当前状态</th><th>今日工时</th><th>昨日工时</th><th>本周工时</th><th>上周工时</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: flex-start; align-items: center; gap: 10px; margin-bottom: 10px;">
+        <h3 style="margin: 0;">劳动记录</h3>
+        <!-- todo: button id="filterOvertimeLaborBtn" class="btn">加班</button-->
+      </div>
+      <!--div style="text-align: center; margin-bottom: 10px;">
+        <input type="text" id="laborSearch" placeholder="搜索成员/名称/内容..." style="padding: 8px 16px; border: 1px solid #ddd; border-radius: 4px;">
+      </div-->
+      <div id="searchContainer" style="margin-bottom: 5px;">
+        <input type="text" id="searchInput" placeholder="请输入成员名称、劳动名称或劳动内容进行搜索" style="width: 70%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; margin-right: 10px;">
+        <button id="searchBtn" class="btn primary" style="padding: 10px 20px;">搜索</button>
+        <button id="clearSearchBtn" class="btn secondary" style="padding: 10px 20px; margin-left: 10px;">清空</button>
+        <button id="dateFilterBtn" class="btn primary" style="padding: 10px 20px; margin-left: 10px;">筛选日期</button>
+        <button class="btn primary" style="padding: 10px 20px; margin-left: 10px;" onclick="window.location.href='labor_modify_records.html'">修改记录</button>
+        <div id="dateFilterContainer" style="display: none; margin-top: 10px; padding: 10px; background: var(--bg-secondary); border-radius: 4px;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <label for="startDate">开始日期：</label>
+                <input type="date" id="startDate" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <label for="endDate">结束日期：</label>
+                <input type="date" id="endDate" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <button id="applyDateFilterBtn" class="btn primary" style="padding: 8px 16px;">应用</button>
+                <button id="clearDateFilterBtn" class="btn secondary" style="padding: 8px 16px;">清除</button>
+            </div>
+        </div>
+      </div>
+      <table id="laborsTable" class="simple-table">
+        <thead><tr><th>操作</th><th>开始时间</th><th>结束时间</th><th>成员昵称</th><th>劳动名称</th><th>劳动内容</th><th>工时</th><th>权重</th><th>工分</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div style="text-align:right;margin-top:8px">
+        <button id="exportRange" class="btn primary">导出记录</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 查看评价记录模态窗口 -->
+  <div id="viewEvalModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>查看评价记录</h2>
+        <span class="close">&times;</span>
+      </div>
+      <div class="modal-body" id="viewEvalContent">
+        <!-- 评价记录内容将通过JavaScript动态生成 -->
+      </div>
+      <div class="modal-footer">
+        <button id="closeViewEvalBtn" class="btn">关闭</button>
+      </div>
+    </div>
+  </div>
+  <!-- 导出日期筛选模态窗口 -->
+  <div id="exportDateFilterModal" class="modal" style="position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:99999;">
+      <div style="background:white;padding:16px;border-radius:8px;width:auto;min-width:300px;max-width:400px;box-shadow:0 8px 24px rgba(0,0,0,0.2);">
+          <h3>导出评价记录</h3>
+          <div style="display:flex;flex-direction:column;gap:8px">
+              <label>开始日期 <input id="exportStartDate" type="date" /></label>
+              <label>结束日期 <input id="exportEndDate" type="date" /></label>
+              <p style="color:#666;font-size:14px;margin:0;">留空则导出所有记录</p>
+              <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+                  <button id="exportCancelBtn" class="btn">取消</button>
+                  <button id="exportApplyBtn" class="btn primary">导出</button>
+              </div>
+          </div>
+      </div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+  <script src="js/apiUtil.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/imageUtil.js"></script>
+  <script src="js/timeUtil.js"></script>
+  <script src="js/uiUtil.js"></script>
+  <script src="js/livePage.js"></script>
+</body>
+</html>
